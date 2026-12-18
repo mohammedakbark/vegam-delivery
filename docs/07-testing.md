@@ -102,7 +102,7 @@ Run with the admin panel in Chrome and the shop app on an Android emulator or de
 | 15 | Browser at 400 / 800 / 1440 px | Cards, then a drawer, then table + sidebar; nothing overflows | ✅ 390 / 820 / 1440 after the fixes below |
 | 16 | Airplane mode on the phone, then pull data | Friendly network error with retry | ☐ |
 | 17 | Release APK on a real device | Reaches Supabase (INTERNET permission) | ✅ release build on the emulator ² · real device ☐ |
-| 18 | Hosted admin URL in incognito | Loads, login works, security headers present | ☐ |
+| 18 | Hosted admin URL in incognito | Loads, login works, security headers present | ✅ https://vegam-delivery.web.app loads with no console errors; all 6 headers present (HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, CSP) · admin login ☐ |
 
 ² Release APK on the emulator (R8-shrunk build): a new owner signed up and finished the
 wizard (camera photo uploaded, GPS 9.9816, 76.2999 stored); the admin approved it and the phone opened

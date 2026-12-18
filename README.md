@@ -14,7 +14,7 @@ Supabase backend:
 
 | | |
 |---|---|
-| 🌐 **Admin panel (live)** | _TBD: Firebase Hosting URL_ |
+| 🌐 **Admin panel (live)** | https://vegam-delivery.web.app |
 | 📱 **Shop app APK** | _TBD: GitHub Release v1.0.0_ |
 | 🎬 **Screen recording** | _TBD_ |
 | 💻 **Repository** | https://github.com/mohammedakbark/vegam-delivery |

@@ -62,9 +62,12 @@ flutter test
 ```bash
 flutter build web -t lib/main_admin.dart --release --dart-define-from-file=env.json
 firebase login
-firebase use --add                 # choose/create the Firebase project
+firebase use --add                 # choose/create the Firebase project (this repo: vegam-delivery, in .firebaserc)
 firebase deploy --only hosting     # serves build/web with the security headers from firebase.json
 ```
+Live at **https://vegam-delivery.web.app** (first deployed 18 Dec 2026). Login on the hosted site
+fails in a non-interactive shell; run `firebase login --reauth` in a normal terminal.
+
 `firebase.json` sets these headers:
 - SPA rewrite to `index.html`
 - HSTS

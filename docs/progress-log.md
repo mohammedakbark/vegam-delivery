@@ -165,3 +165,14 @@ Newest entries at the bottom of each day.
   - The Maps link, which opened Google Maps.
 
   R8 shrinking broke none of the plugins (image_picker, geolocator, url_launcher, cached images).
+
+### Admin panel live on Firebase Hosting
+- Firebase project `vegam-delivery`, linked in `.firebaserc`. The CLI's saved login had expired, and
+  `firebase login` cannot run in Claude Code's `!` shell (it isn't interactive), so the developer ran
+  `firebase login --reauth` in a normal terminal.
+- Before deploying, the fresh web build was checked: the testing harness page was removed, and the
+  only "sb_secret" text in `main.dart.js` is the Supabase library's key-prefix check. The only key in
+  the build is the publishable one.
+- `firebase deploy --only hosting` → **https://vegam-delivery.web.app**. Checked with `curl`: 200, and
+  every security header from `firebase.json` is sent. In Chrome the login page loads with no console
+  errors.
