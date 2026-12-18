@@ -103,3 +103,15 @@ Newest entries at the bottom of each day.
   - `ShopStatusBadge`, `ShopCard`, `ProductCard`.
 - Each track had to finish with `flutter analyze` at zero issues and its own tests green. Then
   the main session reviewed and integrated the work (`docs/08-ai-usage.md`).
+
+### Supabase project creation
+- The new Supabase "Create project" screen has **"Grant API access to new tables automatically"**
+  turned **off** by default. Our migrations relied on the old implicit grants. With them off, every
+  query from the apps and the seed would fail with `permission denied`.
+- **Decision:** keep automatic grants off, which is more secure. Added migration 7
+  (`explicit_api_grants`) with least-privilege grants:
+  - `authenticated`: select on profiles; select/insert/update on shops; full CRUD on products.
+  - `service_role`: all, for the seed only.
+  - `anon`: nothing.
+
+  RLS still decides which rows each role can touch.

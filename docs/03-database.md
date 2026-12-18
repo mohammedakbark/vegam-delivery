@@ -12,6 +12,7 @@ file (rule in `CLAUDE.md`).
 | 4 | `20261218100300_shop_guards.sql` | `guard_shop_write()`: approval workflow integrity |
 | 5 | `20261218100400_storage.sql` | Buckets (5 MB, jpeg/png/webp) and per-user folder policies |
 | 6 | `20261218100500_realtime_and_stats.sql` | Realtime publication; `admin_dashboard_stats()` RPC |
+| 7 | `20261218100600_explicit_api_grants.sql` | Least-privilege table grants (the project was created with automatic API grants **off**): `authenticated` gets only the statements the apps use; `service_role` for the seed; `anon` nothing |
 
 ## ER diagram
 
