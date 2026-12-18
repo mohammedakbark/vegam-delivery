@@ -72,12 +72,9 @@ class _DetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final photo = ClipRRect(
-      borderRadius: AppRadii.lgAll,
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: AppNetworkImage(url: shop.photoUrl, placeholderIcon: shop.category.icon),
-      ),
+    final photo = AspectRatio(
+      aspectRatio: 16 / 9,
+      child: AppNetworkImage(url: shop.photoUrl, placeholderIcon: shop.category.icon, radius: AppRadii.lgAll),
     );
     final products = ShopProductsCard(shopId: shop.id);
 

@@ -25,7 +25,8 @@ class OwnerShopSummaryCard extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: _photoAspectRatio,
-            child: AppNetworkImage(url: shop.photoUrl, placeholderIcon: shop.category.icon),
+            // The card is the frame here.
+            child: AppNetworkImage(url: shop.photoUrl, placeholderIcon: shop.category.icon, framed: false),
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),

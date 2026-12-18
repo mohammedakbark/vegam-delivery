@@ -123,3 +123,27 @@ Newest entries at the bottom of each day.
   `sb_publishable_` / `sb_secret_` API keys, and both Dart clients work with them.
 - `tool/security_check.dart`: **21/21 passed** (17 denials + 4 controls). Results are in
   `07-testing.md`.
+
+### End-to-end walkthrough and UI polish
+- Both apps were driven by hand: the owner app on the Android emulator and the admin panel in Chrome.
+  Chrome ran through a fixed-size iframe at 390, 820 and 1440 px, because the maximised, zoomed
+  window ignored resizes.
+- **Functional results:** everything passed.
+  - Product add with a gallery image, and the offer > selling check.
+  - Availability toggle, edit and delete.
+  - Combined filters.
+  - Approve, and reject with a reason.
+  - Deactivate and reactivate. The phone switched screens within about 2 s.
+  - Live dashboard counts.
+
+  Results are in the `07-testing.md` checklist.
+- **Approve/reject test data:** these were run on two temporary pending shops, inserted with the
+  service-role key and deleted afterwards. The seeded pending shops stay untouched for the demo
+  recording.
+- **Fixes:** about a dozen layout and feedback issues, all listed in `07-testing.md`. The two
+  that mattered most:
+  - **Discard guard:** a filled product form was silently lost on Back. It now asks "Discard
+    changes?".
+  - **Phone filters:** on a phone the "Rejected" status filter was unreachable. Status is now a
+    dropdown there.
+- **Tests:** 108 (discard guard, phone filter layout).

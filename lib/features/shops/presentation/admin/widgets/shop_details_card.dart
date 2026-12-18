@@ -92,11 +92,14 @@ class _StatusLine extends StatelessWidget {
         const Text('Status', style: AppTypography.headline),
         Gaps.h12,
         ShopStatusBadge(shop: shop),
-        const Spacer(),
-        if (caption != null)
-          Flexible(
-            child: Text(caption, style: AppTypography.caption, textAlign: TextAlign.end),
-          ),
+        Gaps.h12,
+        // Expanded (not Spacer + Flexible, which split the room in half and
+        // wrapped the time onto a second line).
+        Expanded(
+          child: caption == null
+              ? const SizedBox.shrink()
+              : Text(caption, style: AppTypography.caption, textAlign: TextAlign.end),
+        ),
       ],
     );
   }

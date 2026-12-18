@@ -14,6 +14,7 @@ class AppNetworkImage extends StatelessWidget {
     this.height,
     this.radius,
     this.fit = BoxFit.cover,
+    this.framed = true,
   });
 
   final String? url;
@@ -22,6 +23,9 @@ class AppNetworkImage extends StatelessWidget {
   final double? height;
   final BorderRadius? radius;
   final BoxFit fit;
+
+  /// Draw the hairline frame. Off when the parent already has a border.
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,11 @@ class AppNetworkImage extends StatelessWidget {
             errorWidget: (_, _, _) => _placeholder(),
           )
         : _placeholder();
-    final clipped = radius == null ? image : ClipRRect(borderRadius: radius!, child: image);
+    // White backing: logos with transparency read as a framed photo, not as
+    // shapes floating on the page.
+    final backed = ColoredBox(color: AppColors.surface, child: image);
+    final clipped = radius == null ? backed : ClipRRect(borderRadius: radius!, child: backed);
+    if (!framed) return clipped;
     // Hairline frame so photos with white edges don't dissolve into white cards.
     return DecoratedBox(
       position: DecorationPosition.foreground,

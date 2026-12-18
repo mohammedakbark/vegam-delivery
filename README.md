@@ -77,7 +77,7 @@ New owners can also **sign up in the app**. Their shop then waits for admin appr
 | Routing | go_router with role and state guards |
 | Backend | **Supabase**: Postgres + Row-Level Security, Auth, Storage, Realtime |
 | Device | image_picker (camera/gallery), geolocator (GPS), url_launcher (Maps) |
-| Quality | very_good_analysis (0 issues), 106 unit/widget tests, mocktail, GitHub Actions CI |
+| Quality | very_good_analysis (0 issues), 108 unit/widget tests, mocktail, GitHub Actions CI |
 | Hosting | Firebase Hosting (admin web, security headers); APK on GitHub Releases |
 
 **AI tools:** the app has no AI features. The development workflow used **Claude Code**

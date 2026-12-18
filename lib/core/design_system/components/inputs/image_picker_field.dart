@@ -121,7 +121,8 @@ class ImagePickerField extends StatelessWidget {
 
   Widget _preview() => bytes != null
       ? Image.memory(bytes!, fit: BoxFit.cover, gaplessPlayback: true)
-      : AppNetworkImage(url: imageUrl, placeholderIcon: placeholderIcon);
+      // The picker box draws the border, so no second frame inside it.
+      : AppNetworkImage(url: imageUrl, placeholderIcon: placeholderIcon, framed: false);
 
   Widget _empty() => Center(
     child: Column(

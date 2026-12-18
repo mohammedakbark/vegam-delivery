@@ -78,12 +78,23 @@ class _AvailabilitySwitchState extends ConsumerState<_AvailabilitySwitch> {
 
 enum _ProductAction { edit, delete }
 
-class _ProductMenu extends ConsumerWidget {
+class _ProductMenu extends ConsumerStatefulWidget {
   const _ProductMenu({required this.product});
 
   final Product product;
 
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<_ProductMenu> createState() => _ProductMenuState();
+}
+
+class _ProductMenuState extends ConsumerState<_ProductMenu> {
+  /// A delete is in flight: show progress in place of the menu (the card
+  /// disappears once the live list refreshes).
+  bool _deleting = false;
+
+  Product get product => widget.product;
+
+  Future<void> _delete() async {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Delete product?',
@@ -91,13 +102,24 @@ class _ProductMenu extends ConsumerWidget {
       confirmLabel: 'Delete',
       destructive: true,
     );
-    if (!confirmed || !context.mounted) return;
+    if (!confirmed || !mounted) return;
+    setState(() => _deleting = true);
     final ok = await ref.read(productActionsControllerProvider.notifier).delete(product);
-    if (ok && context.mounted) AppToast.success(context, 'Product deleted');
+    if (!mounted) return;
+    setState(() => _deleting = false);
+    if (ok) AppToast.success(context, 'Product deleted');
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    if (_deleting) {
+      return const SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+        ),
+      );
+    }
     return PopupMenuButton<_ProductAction>(
       tooltip: 'Product actions',
       icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
@@ -108,7 +130,7 @@ class _ProductMenu extends ConsumerWidget {
           case _ProductAction.edit:
             unawaited(context.push(ShopRoutes.editProduct(product.id)));
           case _ProductAction.delete:
-            unawaited(_delete(context, ref));
+            unawaited(_delete());
         }
       },
       itemBuilder: (_) => const [
