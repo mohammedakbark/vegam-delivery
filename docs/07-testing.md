@@ -101,8 +101,14 @@ Run with the admin panel in Chrome and the shop app on an Android emulator or de
 | 14 | Admin account signs in to the shop app | Refused: "use the admin panel" | ☐ |
 | 15 | Browser at 400 / 800 / 1440 px | Cards, then a drawer, then table + sidebar; nothing overflows | ✅ 390 / 820 / 1440 after the fixes below |
 | 16 | Airplane mode on the phone, then pull data | Friendly network error with retry | ☐ |
-| 17 | Release APK on a real device | Reaches Supabase (INTERNET permission) | ✅ release build on the emulator: signed in, live data and Storage images load · real device ☐ |
+| 17 | Release APK on a real device | Reaches Supabase (INTERNET permission) | ✅ release build on the emulator ² · real device ☐ |
 | 18 | Hosted admin URL in incognito | Loads, login works, security headers present | ☐ |
+
+² Release APK on the emulator (R8-shrunk build): a new owner signed up and finished the
+wizard (camera photo uploaded, GPS 9.9816, 76.2999 stored); the admin approved it and the phone opened
+Home. On that shop: product added with a **camera** photo (offer → 13% off), availability toggled,
+edited (→ 20% off), deleted (spinner, then gone), discard guard on Back, Profile → Maps opened Google
+Maps. Every plugin works in the release build.
 
 ¹ Run against two temporary pending shops inserted with the service-role key and deleted
 afterwards, so the seeded demo shops stay pending for the recording.

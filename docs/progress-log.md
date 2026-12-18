@@ -157,3 +157,11 @@ Newest entries at the bottom of each day.
   warning is harmless: the app uses no Cupertino icons.
 - **Signing:** the release uses the debug signing key, which fits a test build (production signing is
   out of scope).
+- **Release APK feature pass on the emulator:** all passed.
+  - Sign-up and the registration wizard: photo upload and GPS stored. The user ran this one.
+  - Admin approval, after which the phone opened Home.
+  - Product add with a camera photo, availability toggle, edit, and delete with the spinner.
+  - The discard guard.
+  - The Maps link, which opened Google Maps.
+
+  R8 shrinking broke none of the plugins (image_picker, geolocator, url_launcher, cached images).
