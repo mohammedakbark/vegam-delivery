@@ -101,7 +101,7 @@ Run with the admin panel in Chrome and the shop app on an Android emulator or de
 | 14 | Admin account signs in to the shop app | Refused: "use the admin panel" | ☐ |
 | 15 | Browser at 400 / 800 / 1440 px | Cards, then a drawer, then table + sidebar; nothing overflows | ✅ 390 / 820 / 1440 after the fixes below |
 | 16 | Airplane mode on the phone, then pull data | Friendly network error with retry | ☐ |
-| 17 | Release APK on a real device | Reaches Supabase (INTERNET permission) | ☐ |
+| 17 | Release APK on a real device | Reaches Supabase (INTERNET permission) | ✅ release build on the emulator: signed in, live data and Storage images load · real device ☐ |
 | 18 | Hosted admin URL in incognito | Loads, login works, security headers present | ☐ |
 
 ¹ Run against two temporary pending shops inserted with the service-role key and deleted

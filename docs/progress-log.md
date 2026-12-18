@@ -147,3 +147,13 @@ Newest entries at the bottom of each day.
   - **Phone filters:** on a phone the "Rejected" status filter was unreachable. Status is now a
     dropdown there.
 - **Tests:** 108 (discard guard, phone filter layout).
+
+### Release APK
+- `flutter build apk --release -t lib/main_shop.dart` built `app-release.apk` (53.6 MB, universal) in about 2 min.
+  The build works even though `flutter doctor` still reports unaccepted Android licences: every SDK
+  component it needs was already installed by the debug runs.
+- Installed over the debug build on the emulator. It signed in and loaded live data and Storage images,
+  which proves the release manifest's INTERNET permission. The "Cupertino icons font missing" build
+  warning is harmless: the app uses no Cupertino icons.
+- **Signing:** the release uses the debug signing key, which fits a test build (production signing is
+  out of scope).
