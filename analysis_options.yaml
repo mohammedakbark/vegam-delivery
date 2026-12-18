@@ -1,0 +1,16 @@
+# Strict lint set used by many production Flutter teams.
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+  errors:
+    # Treat missing awaits / unawaited futures as errors: they hide bugs in async UI code.
+    unawaited_futures: error
+
+linter:
+  rules:
+    # Internal app code, not a published package: API docs on every member add noise.
+    public_member_api_docs: false
+    # dart format handles wrapping; long string literals are fine.
+    lines_longer_than_80_chars: false
