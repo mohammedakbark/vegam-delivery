@@ -24,6 +24,7 @@ export 'components/inputs/app_text_field.dart';
 export 'components/inputs/field_label.dart';
 export 'components/inputs/image_picker_field.dart';
 export 'components/inputs/location_capture_field.dart';
+export 'components/layout/admin_page.dart';
 export 'components/layout/admin_shell.dart';
 export 'components/layout/green_header_scaffold.dart';
 export 'components/layout/responsive.dart';

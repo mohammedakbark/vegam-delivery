@@ -16,6 +16,8 @@ linter:
     lines_longer_than_80_chars: false
     # Single-method repository interfaces are deliberate (DI + test fakes).
     one_member_abstracts: false
+    # Riverpod provider declarations read clearly without the full generic type.
+    specify_nonobvious_property_types: false
 
 formatter:
   page_width: 120
