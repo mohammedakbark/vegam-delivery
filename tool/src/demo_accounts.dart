@@ -9,15 +9,30 @@ abstract final class DemoAccounts {
   static const activeOwner = DemoAccount('owner.active@$domain', 'Owner@1234');
 
   /// Shop awaiting approval.
-  static const pendingOwner = DemoAccount('owner.pending@$domain', 'Owner@1234');
+  static const pendingOwner = DemoAccount(
+    'owner.pending@$domain',
+    'Owner@1234',
+  );
 
   /// Rejected shop.
-  static const rejectedOwner = DemoAccount('owner.rejected@$domain', 'Owner@1234');
+  static const rejectedOwner = DemoAccount(
+    'owner.rejected@$domain',
+    'Owner@1234',
+  );
 
   /// Approved but deactivated by admin.
-  static const inactiveOwner = DemoAccount('owner.inactive@$domain', 'Owner@1234');
+  static const inactiveOwner = DemoAccount(
+    'owner.inactive@$domain',
+    'Owner@1234',
+  );
 
-  static const List<DemoAccount> all = [admin, activeOwner, pendingOwner, rejectedOwner, inactiveOwner];
+  static const List<DemoAccount> all = [
+    admin,
+    activeOwner,
+    pendingOwner,
+    rejectedOwner,
+    inactiveOwner,
+  ];
 }
 
 class DemoAccount {

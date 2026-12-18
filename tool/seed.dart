@@ -36,10 +36,7 @@ Future<void> main() async {
     ids[account.email] = res.user!.id;
   }
   // Role is server-assigned as shop_owner by handle_new_user(); promote the admin.
-  await client
-      .from('profiles')
-      .update({'role': 'admin'})
-      .eq('id', ids[DemoAccounts.admin.email]!);
+  await client.from('profiles').update({'role': 'admin'}).eq('id', ids[DemoAccounts.admin.email]!);
 
   print('› Creating shops…');
   final shopIds = <String, String>{};
@@ -52,8 +49,10 @@ Future<void> main() async {
   final products = _products(shopIds);
   await client.from('products').insert(products);
 
-  print('✓ Seeded ${shopIds.length} shops, ${products.length} products, '
-      '${DemoAccounts.all.length} accounts.');
+  print(
+    '✓ Seeded ${shopIds.length} shops, ${products.length} products, '
+    '${DemoAccounts.all.length} accounts.',
+  );
   await client.dispose();
 }
 
@@ -270,28 +269,86 @@ List<Map<String, Object?>> _products(Map<String, String> shopIds) {
   const spice = 'Spice Route Kitchen';
   const care = 'CarePlus Pharmacy';
   return [
-    p(fresh, 'Matta Rice (Kerala Red)', 'staples', 68, 'kg', 120, offer: 62, description: 'Traditional Palakkadan matta rice, parboiled.'),
+    p(
+      fresh,
+      'Matta Rice (Kerala Red)',
+      'staples',
+      68,
+      'kg',
+      120,
+      offer: 62,
+      description: 'Traditional Palakkadan matta rice, parboiled.',
+    ),
     p(fresh, 'Fresh Tomatoes', 'vegetables', 40, 'kg', 35, offer: 34),
-    p(fresh, 'Nendran Banana', 'fruits', 70, 'kg', 25, description: 'Ripe Nendran, ideal for pazham pori.'),
-    p(fresh, 'Coconut Oil (Cold Pressed)', 'staples', 260, 'litre', 40, offer: 239),
+    p(
+      fresh,
+      'Nendran Banana',
+      'fruits',
+      70,
+      'kg',
+      25,
+      description: 'Ripe Nendran, ideal for pazham pori.',
+    ),
+    p(
+      fresh,
+      'Coconut Oil (Cold Pressed)',
+      'staples',
+      260,
+      'litre',
+      40,
+      offer: 239,
+    ),
     p(fresh, 'Toor Dal', 'staples', 145, 'kg', 60),
     p(fresh, 'Farm Eggs', 'dairy_eggs', 84, 'dozen', 30, offer: 78),
-    p(fresh, 'Shallots (Small Onion)', 'vegetables', 90, 'kg', 0, available: false, description: 'Out of stock until the next harvest delivery.'),
+    p(
+      fresh,
+      'Shallots (Small Onion)',
+      'vegetables',
+      90,
+      'kg',
+      0,
+      available: false,
+      description: 'Out of stock until the next harvest delivery.',
+    ),
     p(fresh, 'Green Chillies', 'vegetables', 80, 'kg', 8),
-    p(fresh, 'Cardamom (Elaichi)', 'staples', 3.5, 'gram', 750, description: 'Idukki green cardamom, priced per gram.'),
+    p(
+      fresh,
+      'Cardamom (Elaichi)',
+      'staples',
+      3.5,
+      'gram',
+      750,
+      description: 'Idukki green cardamom, priced per gram.',
+    ),
     p(fresh, 'Tender Coconut', 'fruits', 45, 'piece', 50),
     p(fresh, 'Banana Chips', 'snacks', 120, 'packet', 45, offer: 99),
     p(fresh, 'Filter Coffee Powder', 'beverages', 210, 'packet', 22),
     p(fresh, 'Dishwash Liquid 500 ml', 'household', 99, 'piece', 18, offer: 89),
     p(fresh, 'Herbal Soap', 'personal_care', 45, 'piece', 70),
     p(fresh, 'Whole Wheat Atta', 'staples', 58, 'kg', 0, available: false),
-    p(dairy, 'Toned Milk', 'dairy_eggs', 54, 'litre', 200, description: 'Delivered fresh every morning.'),
+    p(
+      dairy,
+      'Toned Milk',
+      'dairy_eggs',
+      54,
+      'litre',
+      200,
+      description: 'Delivered fresh every morning.',
+    ),
     p(dairy, 'Fresh Curd', 'dairy_eggs', 35, 'packet', 80),
     p(dairy, 'Paneer', 'dairy_eggs', 420, 'kg', 15, offer: 399),
     p(spice, 'Kerala Chicken Biryani', 'other', 220, 'piece', 40, offer: 199),
     p(spice, 'Appam with Stew', 'other', 140, 'piece', 30),
     p(spice, 'Fresh Lime Soda', 'beverages', 50, 'piece', 100),
     p(care, 'Paracetamol 500 mg', 'medicines', 30, 'packet', 150),
-    p(care, 'Hand Sanitizer 200 ml', 'personal_care', 120, 'piece', 60, offer: 99),
+    p(
+      care,
+      'Hand Sanitizer 200 ml',
+      'personal_care',
+      120,
+      'piece',
+      60,
+      offer: 99,
+    ),
   ];
 }

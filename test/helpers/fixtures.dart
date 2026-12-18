@@ -1,0 +1,47 @@
+/// Raw rows exactly as PostgREST returns them.
+Map<String, dynamic> shopRow({
+  String id = 'shop-1',
+  String status = 'approved',
+  bool isActive = true,
+  String? ownerId = 'user-1',
+}) => {
+  'id': id,
+  'owner_id': ownerId,
+  'owner_name': 'Arun Kumar',
+  'shop_name': 'FreshMart Supermarket',
+  'mobile': '+919847012345',
+  'email': 'owner@vegham.test',
+  'category': 'grocery',
+  'address': 'MG Road, Ernakulam, Kochi 682016',
+  'zone': 1,
+  'photo_url': null,
+  'latitude': 9.9816,
+  'longitude': 76.2808,
+  'status': status,
+  'is_active': isActive,
+  'rejection_reason': null,
+  'reviewed_at': '2026-12-18T10:00:00+00:00',
+  'created_at': '2026-12-18T09:00:00+00:00',
+  'updated_at': '2026-12-18T10:00:00+00:00',
+};
+
+Map<String, dynamic> productRow({
+  num sellingPrice = 68,
+  num? offerPrice = 62,
+  bool isAvailable = true,
+  num quantity = 120,
+}) => {
+  'id': 'product-1',
+  'shop_id': 'shop-1',
+  'name': 'Matta Rice',
+  'image_url': null,
+  'category': 'staples',
+  'selling_price': sellingPrice,
+  'offer_price': offerPrice,
+  'unit': 'kg',
+  'quantity': quantity,
+  'description': 'Kerala red rice',
+  'is_available': isAvailable,
+  'created_at': '2026-12-18T09:00:00+00:00',
+  'updated_at': '2026-12-18T09:00:00+00:00',
+};
