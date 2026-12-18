@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.38.8
+
+jobs:
+  quality:
+    name: Format · Analyze · Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test tool
+      - name: Analyze (very_good_analysis, zero issues)
+        run: flutter analyze
+      - name: Test
+        run: flutter test --reporter expanded
+
+  build:
+    name: Build admin web + shop APK
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # Compile-only check: placeholder config (real values come from env.json locally).
+      - name: Write placeholder env.json
+        run: echo '{"SUPABASE_URL":"https://example.supabase.co","SUPABASE_ANON_KEY":"ci-placeholder"}' > env.json
+      - run: flutter pub get
+      - name: Build admin (web)
+        run: flutter build web -t lib/main_admin.dart --release --dart-define-from-file=env.json
+      - name: Build shop app (APK)
+        run: flutter build apk -t lib/main_shop.dart --release --dart-define-from-file=env.json
