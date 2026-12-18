@@ -1,0 +1,55 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:vegham_delivery/core/design_system/components/feedback/skeleton.dart';
+import 'package:vegham_delivery/core/design_system/tokens/tokens.dart';
+
+/// Cached network image with a skeleton while loading and a branded
+/// placeholder (e.g. the category icon) when there is no image.
+class AppNetworkImage extends StatelessWidget {
+  const AppNetworkImage({
+    required this.url,
+    super.key,
+    this.placeholderIcon = Icons.image_outlined,
+    this.width,
+    this.height,
+    this.radius,
+    this.fit = BoxFit.cover,
+  });
+
+  final String? url;
+  final IconData placeholderIcon;
+  final double? width;
+  final double? height;
+  final BorderRadius? radius;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasUrl = url != null && url!.isNotEmpty;
+    final image = hasUrl
+        ? CachedNetworkImage(
+            imageUrl: url!,
+            width: width,
+            height: height,
+            fit: fit,
+            fadeInDuration: const Duration(milliseconds: 200),
+            placeholder: (_, _) => Skeleton(width: width, height: height ?? double.infinity, radius: BorderRadius.zero),
+            errorWidget: (_, _, _) => _placeholder(),
+          )
+        : _placeholder();
+    return radius == null ? image : ClipRRect(borderRadius: radius!, child: image);
+  }
+
+  Widget _placeholder() => Container(
+    width: width,
+    height: height,
+    color: AppColors.primaryTint,
+    alignment: Alignment.center,
+    child: Icon(placeholderIcon, color: AppColors.primary, size: _iconSize),
+  );
+
+  double get _iconSize {
+    final side = [width, height].whereType<double>().fold<double?>(null, (a, b) => a == null ? b : (a < b ? a : b));
+    return side == null ? 32 : (side * 0.42).clamp(16, 48);
+  }
+}
