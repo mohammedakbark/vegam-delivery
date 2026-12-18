@@ -183,3 +183,11 @@ Newest entries at the bottom of each day.
   (56,153,077 bytes), byte-identical to the APK tested on the emulator.
 - The README download link was checked: 200, `application/vnd.android.package-archive`, full size.
 - Remaining from the brief: the screen recording.
+
+### Demo data cleanup before the recording
+- Removed the shops added during manual testing, at the developer's request: 3 owner/admin test shops
+  with filler names plus one added on the live admin panel. Their one product, 4 uploaded images and 2
+  test owner logins went with them. Done with the service-role key and explicit IDs; profiles cascaded.
+- What remains is the seeded demo set: 10 shops (4 active, 1 deactivated, 3 pending, 2 rejected),
+  23 products and the 5 demo accounts. One account that signed up during the session but has no shop
+  was left alone.
