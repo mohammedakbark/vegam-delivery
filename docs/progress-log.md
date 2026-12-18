@@ -166,6 +166,8 @@ Newest entries at the bottom of each day.
 
   R8 shrinking broke none of the plugins (image_picker, geolocator, url_launcher, cached images).
 
+## 2026-12-18 (continued): deploy, release and submission (14:03 to 15:34 IST, recording afterwards)
+
 ### Admin panel live on Firebase Hosting
 - Firebase project `vegam-delivery`, linked in `.firebaserc`. The CLI's saved login had expired, and
   `firebase login` cannot run in Claude Code's `!` shell (it isn't interactive), so the developer ran
@@ -191,3 +193,22 @@ Newest entries at the bottom of each day.
 - What remains is the seeded demo set: 10 shops (4 active, 1 deactivated, 3 pending, 2 rejected),
   23 products and the 5 demo accounts. One account that signed up during the session but has no shop
   was left alone.
+
+### Submission complete
+- The developer recorded the screen walkthrough following `09-demo-script.md` and sends it to the
+  reviewers directly, so the README says that instead of linking a video.
+- Every deliverable in the brief is in place:
+
+  | Brief item | Delivered |
+  |---|---|
+  | APK | GitHub Release `v1.0.0`, `vegham-shop-v1.0.0.apk` |
+  | Admin web link | https://vegam-delivery.web.app |
+  | GitHub repository | https://github.com/mohammedakbark/vegam-delivery |
+  | Test logins | README → Test credentials |
+  | Screen recording | Sent directly by the developer |
+  | Technologies and AI tools | README → Tech stack; `08-ai-usage.md` |
+
+- Time: 10:11 to 15:34 IST on 18 Dec, about 5 h 20 min from the first plan to the published release
+  and clean demo data, plus the recording. That is a day ahead of the planned 19 Dec evening deadline.
+- Not run by hand (and stated as such in `07-testing.md`): checklist rows 13, 14 and 16, and the APK
+  on a physical phone (row 17 passed on the emulator with the release build).

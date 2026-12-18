@@ -89,5 +89,5 @@ flowchart LR
 - Reviewed the plan twice.
 - Created the GitHub repository and the Supabase project.
 - Ran the interactive logins (Supabase, Firebase) and accepted the Android licences.
-- Tested on a device.
-- Recorded the demo.
+- Tested by hand: signed up an owner on the emulator and signed in to the live admin panel.
+- Recorded the demo and sent it to the reviewers.

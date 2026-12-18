@@ -16,7 +16,7 @@ Supabase backend:
 |---|---|
 | 🌐 **Admin panel (live)** | https://vegam-delivery.web.app |
 | 📱 **Shop app APK** | [Download vegham-shop-v1.0.0.apk](https://github.com/mohammedakbark/vegam-delivery/releases/download/v1.0.0/vegham-shop-v1.0.0.apk) ([release notes](https://github.com/mohammedakbark/vegam-delivery/releases/tag/v1.0.0)) |
-| 🎬 **Screen recording** | _TBD_ |
+| 🎬 **Screen recording** | Sent to the reviewers directly with this submission (walkthrough follows [the demo script](docs/09-demo-script.md)) |
 | 💻 **Repository** | https://github.com/mohammedakbark/vegam-delivery |
 
 ## Test credentials (sample data)

@@ -1,7 +1,17 @@
 # Vegham Delivery: Admin Panel + Shop Owner App
 **Stack:** Flutter (one codebase, two apps) · Supabase · Riverpod 3 (no code generation). **Deadline:** evening of Dec 19.
 
-## Status (Dec 18): what changed since the plan was approved
+## Final status (Dec 18, 15:34 IST): delivered, a day early
+- Everything in sections 1–5 was built, minus what "Out of scope" lists. Nothing on the cut list had
+  to be dropped.
+- Verification (section 7): 0 analyzer issues, 108 tests, `security_check` 21/21, CI green, and the
+  manual checklist in `07-testing.md`. Rows 13, 14 and 16, and the APK on a physical phone, were not
+  run by hand.
+- Delivered: admin panel at https://vegam-delivery.web.app, APK on GitHub Release `v1.0.0`, test
+  logins in the README, and a screen recording sent to the reviewers directly.
+- The step-by-step story, with the problems and fixes, is in `docs/progress-log.md`.
+
+## Status (early Dec 18): what changed since the plan was approved
 - **Done:**
   - `flutter create --project-name vegham_delivery --org com.vegham --platforms android,web --empty .` ran in `C:\Users\Akbar\Desktop\v-d`.
   - Runtime packages were added and resolve: supabase_flutter 2.18, flutter_riverpod 3.3, go_router 17, image_picker, geolocator 14, cached_network_image, url_launcher, flutter_secure_storage 11, intl, uuid.

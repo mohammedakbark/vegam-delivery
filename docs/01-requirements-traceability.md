@@ -55,7 +55,7 @@ in `07-testing.md` (**E2E #n**).
 |---|---|---|
 | User authentication | Supabase Auth email/password: `features/auth/**`, `AuthController`, keystore session storage on mobile | E2E #1, #13, #14 |
 | Role-based access | `profiles.role` (server-assigned), `is_admin()`, RLS; router role gates (UX) | SC (all denials), E2E #13, #14 |
-| Real database | Supabase Postgres, 6 versioned migrations (`supabase/migrations/`) | `db push`, seed |
+| Real database | Supabase Postgres, 7 versioned migrations (`supabase/migrations/`) | `db push`, seed |
 | Dashboard updates automatically | Realtime → debounced refetch (ADR-0006) | E2E #4, #9 |
 | Responsive UI | `core/design_system/components/layout/responsive.dart`, `AdminShell` (sidebar → drawer), table → cards | E2E #15 |
 | Input validation | `core/utils/validators.dart` ⇄ DB CHECK constraints | `validators_test`, `owner_forms_test`, `shop_form_page_test` |
@@ -64,9 +64,9 @@ in `07-testing.md` (**E2E #n**).
 ## Submission
 | Item | Where |
 |---|---|
-| APK (shop owner app) | GitHub Release `v1.0.0` (`flutter build apk -t lib/main_shop.dart`) |
-| Admin web link | README (Firebase Hosting) |
+| APK (shop owner app) | GitHub Release [`v1.0.0`](https://github.com/mohammedakbark/vegam-delivery/releases/tag/v1.0.0), asset `vegham-shop-v1.0.0.apk` |
+| Admin web link | https://vegam-delivery.web.app (Firebase Hosting) |
 | GitHub repository | https://github.com/mohammedakbark/vegam-delivery |
 | Test logins | README → Test credentials |
-| Screen recording | Recorded by the developer following `09-demo-script.md` |
+| Screen recording | Recorded by the developer following `09-demo-script.md`; sent to the reviewers directly, not hosted in the repo |
 | Technologies and AI tools | README → Tech stack; `08-ai-usage.md` |
