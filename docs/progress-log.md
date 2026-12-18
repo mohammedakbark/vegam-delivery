@@ -197,6 +197,8 @@ Newest entries at the bottom of each day.
 ### Submission complete
 - The developer recorded the screen walkthrough following `09-demo-script.md` and sends it to the
   reviewers directly, so the README says that instead of linking a video.
+- The recording registered one new shop on camera ("ABC Shop", approved during the demo). It stays
+  as demo data, next to the 10 seeded shops.
 - Every deliverable in the brief is in place:
 
   | Brief item | Delivered |
