@@ -176,3 +176,10 @@ Newest entries at the bottom of each day.
 - `firebase deploy --only hosting` → **https://vegam-delivery.web.app**. Checked with `curl`: 200, and
   every security header from `firebase.json` is sent. In Chrome the login page loads with no console
   errors.
+
+### v1.0.0 released
+- The tag `v1.0.0` was pushed, and the developer published the GitHub Release from the website. The browser
+  tool can't upload a 56 MB file, and no GitHub CLI is installed. The asset is `vegham-shop-v1.0.0.apk`
+  (56,153,077 bytes), byte-identical to the APK tested on the emulator.
+- The README download link was checked: 200, `application/vnd.android.package-archive`, full size.
+- Remaining from the brief: the screen recording.
