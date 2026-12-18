@@ -3,7 +3,7 @@
 Dated working notes: what was done, decisions taken, problems hit and how they were solved.
 Newest entries at the bottom of each day.
 
-## 2026-12-18 (Day 1)
+## 2026-12-18: plan and foundation (10:11 to 11:20 IST)
 
 ### Planning
 - Read the brief (`docs/00-assessment-brief.md`) and classified it as a new, multi-part project.
@@ -89,7 +89,7 @@ Newest entries at the bottom of each day.
 ### Docs
 - Written: `02-architecture`, `03-database`, `04-security`, `05-design-system`, `06-setup-and-deployment`.
 
-## 2026-12-19 (Day 2)
+## 2026-12-18 (continued): features, backend and verification (11:20 to 14:03 IST)
 
 ### Features: two parallel agent tracks
 - The core was frozen. Then two Claude Code sub-agents ran in parallel with **strict folder

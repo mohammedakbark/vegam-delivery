@@ -8,7 +8,7 @@ review and documentation. The developer stayed in charge of decisions, scope and
 | Tool | Used for |
 |---|---|
 | **Claude Code** (Anthropic CLI agent, Claude Opus 5.5) | Requirements analysis, planning, architecture decisions, code, SQL migrations, tests, docs, git commits |
-| Claude Code **sub-agents** | Two parallel feature tracks on Day 2 (shop owner app, admin panel) |
+| Claude Code **sub-agents** | Two parallel feature tracks (shop owner app, admin panel), run on 18 Dec |
 | Claude Code **skills** (superpowers: brainstorming, planning, verification) | A structured process: design before code, evidence before claiming something is done |
 
 No AI service is called at runtime. No user data was sent to any AI service; only the
