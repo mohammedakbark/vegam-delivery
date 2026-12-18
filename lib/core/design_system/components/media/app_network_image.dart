@@ -37,7 +37,16 @@ class AppNetworkImage extends StatelessWidget {
             errorWidget: (_, _, _) => _placeholder(),
           )
         : _placeholder();
-    return radius == null ? image : ClipRRect(borderRadius: radius!, child: image);
+    final clipped = radius == null ? image : ClipRRect(borderRadius: radius!, child: image);
+    // Hairline frame so photos with white edges don't dissolve into white cards.
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: clipped,
+    );
   }
 
   Widget _placeholder() => Container(

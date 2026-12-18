@@ -36,7 +36,8 @@ class InfoRow extends StatelessWidget {
               children: [
                 Text(label, style: AppTypography.caption),
                 Gaps.v4,
-                SelectableText(value, style: AppTypography.bodyStrong, maxLines: valueMaxLines),
+                // minLines: 1, or SelectableText reserves the height of maxLines.
+                SelectableText(value, style: AppTypography.bodyStrong, minLines: 1, maxLines: valueMaxLines),
               ],
             ),
           ),

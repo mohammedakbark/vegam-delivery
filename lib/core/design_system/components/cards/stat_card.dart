@@ -14,6 +14,7 @@ class StatCard extends StatelessWidget {
     this.caption,
     this.isLive = false,
     this.onTap,
+    this.compact = false,
   });
 
   final String label;
@@ -27,12 +28,15 @@ class StatCard extends StatelessWidget {
   final bool isLive;
   final VoidCallback? onTap;
 
+  /// Smaller padding, icon and value: for tiles laid out three across on a phone.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     return AppCard(
       elevated: true,
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: EdgeInsets.all(compact ? AppSpacing.lg : AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -40,15 +44,15 @@ class StatCard extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                radius: 20,
+                radius: compact ? 16 : 20,
                 backgroundColor: background,
-                child: Icon(icon, size: 20, color: color),
+                child: Icon(icon, size: compact ? 16 : 20, color: color),
               ),
               const Spacer(),
               if (isLive) const _LivePulse(),
             ],
           ),
-          Gaps.v16,
+          if (compact) Gaps.v12 else Gaps.v16,
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             transitionBuilder: (child, animation) => FadeTransition(
@@ -58,11 +62,21 @@ class StatCard extends StatelessWidget {
                 child: child,
               ),
             ),
-            child: Text(value, key: ValueKey(value), style: AppTypography.metric),
+            child: Text(
+              value,
+              key: ValueKey(value),
+              style: compact ? AppTypography.metric.copyWith(fontSize: 24, letterSpacing: -0.5) : AppTypography.metric,
+            ),
           ),
           Gaps.v4,
-          Text(label, style: AppTypography.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          if (caption != null) ...[
+          Text(
+            label,
+            style: compact ? AppTypography.caption : AppTypography.label,
+            maxLines: compact ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          // Captions are secondary detail: dropped in compact tiles.
+          if (caption != null && !compact) ...[
             Gaps.v4,
             Text(caption!, style: AppTypography.caption.copyWith(color: AppColors.textTertiary)),
           ],

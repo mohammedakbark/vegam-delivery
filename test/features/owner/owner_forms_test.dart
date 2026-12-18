@@ -96,5 +96,61 @@ void main() {
       expect(find.text('Select a category'), findsOneWidget);
       expect(find.text('Select a unit'), findsOneWidget);
     });
+
+    group('leaving the form', () {
+      /// A list page with an Open button that pushes the form, so Back has somewhere to go.
+      Future<void> openForm(WidgetTester tester) async {
+        await pumpOwnerPage(
+          tester,
+          Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => const ProductFormPage())),
+                  child: const Text('Open form'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open form'));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> pressSystemBack(WidgetTester tester) async {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('an untouched form closes on Back without asking', (tester) async {
+        await openForm(tester);
+        await pressSystemBack(tester);
+
+        expect(find.text('Discard changes?'), findsNothing);
+        expect(find.text('Open form'), findsOneWidget);
+      });
+
+      testWidgets('an edited form asks before discarding, and Cancel keeps the input', (tester) async {
+        await openForm(tester);
+        await tester.enterText(fieldInput(ProductFormView.nameKey), 'Matta Rice');
+        await tester.pump();
+
+        await pressSystemBack(tester);
+        expect(find.text('Discard changes?'), findsOneWidget);
+
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProductFormView), findsOneWidget);
+        expect(find.text('Matta Rice'), findsOneWidget);
+
+        await pressSystemBack(tester);
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProductFormView), findsNothing);
+        expect(find.text('Open form'), findsOneWidget);
+      });
+    });
   });
 }

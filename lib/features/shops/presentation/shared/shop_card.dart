@@ -6,10 +6,24 @@ import 'package:vegham_delivery/features/shops/presentation/shared/shop_status_b
 
 /// Compact shop summary: photo, name, owner, category · zone, status.
 class ShopCard extends StatelessWidget {
-  const ShopCard({required this.shop, super.key, this.onTap, this.trailing});
+  const ShopCard({
+    required this.shop,
+    super.key,
+    this.onTap,
+    this.trailing,
+    this.showStatus = true,
+    this.compact = false,
+  });
 
   final Shop shop;
   final VoidCallback? onTap;
+
+  /// Hide the badge where the context already says it (e.g. a pending list).
+  final bool showStatus;
+
+  /// Narrow layout: a smaller photo, a name that may wrap to two lines and
+  /// the status badge on its own line, so the name is not cut short.
+  final bool compact;
 
   /// E.g. quick approve/reject buttons or an actions menu.
   final Widget? trailing;
@@ -23,8 +37,8 @@ class ShopCard extends StatelessWidget {
         children: [
           AppNetworkImage(
             url: shop.photoUrl,
-            width: 56,
-            height: 56,
+            width: compact ? 44 : 56,
+            height: compact ? 44 : 56,
             radius: AppRadii.mdAll,
             placeholderIcon: shop.category.icon,
           ),
@@ -39,12 +53,11 @@ class ShopCard extends StatelessWidget {
                       child: Text(
                         shop.shopName,
                         style: AppTypography.bodyStrong,
-                        maxLines: 1,
+                        maxLines: compact ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Gaps.h8,
-                    ShopStatusBadge(shop: shop),
+                    if (showStatus && !compact) ...[Gaps.h8, ShopStatusBadge(shop: shop)],
                   ],
                 ),
                 Gaps.v4,
@@ -54,6 +67,7 @@ class ShopCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (showStatus && compact) ...[Gaps.v8, ShopStatusBadge(shop: shop)],
               ],
             ),
           ),

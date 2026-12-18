@@ -32,6 +32,11 @@ class ShopsFilterBar extends StatefulWidget {
 
   static const Duration searchDebounce = Duration(milliseconds: 350);
 
+  /// The status counts are totals across all shops: only shown while no
+  /// other filter narrows the list, so they never contradict it.
+  DashboardStats? get statusCounts =>
+      filter.category == null && filter.zone == null && filter.search.trim().isEmpty ? stats : null;
+
   @override
   State<ShopsFilterBar> createState() => _ShopsFilterBarState();
 }
@@ -133,29 +138,50 @@ class _ShopsFilterBarState extends State<ShopsFilterBar> {
                   ],
                 )
               else ...[
+                // Phones: the four status segments don't fit (and a mouse can't
+                // drag-scroll them), so status becomes a dropdown next to zone.
                 search,
+                Gaps.v16,
+                category,
                 Gaps.v16,
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: category),
-                    Gaps.h12,
                     Expanded(child: zone),
+                    Gaps.h12,
+                    Expanded(child: _statusDropdown(filter.status)),
                   ],
                 ),
               ],
-              Gaps.v20,
-              AppSegmentedControl<ShopStatus?>(
-                selected: filter.status,
-                onChanged: widget.onStatusChanged,
-                segments: _statusSegments(widget.stats),
-              ),
+              if (wide) ...[
+                Gaps.v20,
+                AppSegmentedControl<ShopStatus?>(
+                  selected: filter.status,
+                  onChanged: widget.onStatusChanged,
+                  segments: _statusSegments(widget.statusCounts),
+                ),
+              ],
             ],
           );
         },
       ),
     );
   }
+
+  Widget _statusDropdown(ShopStatus? status) => AppDropdownField<ShopStatus?>(
+    key: ValueKey('status-${status?.value}'),
+    label: 'Status',
+    hint: 'All statuses',
+    value: status,
+    onChanged: widget.onStatusChanged,
+    options: [
+      for (final segment in _statusSegments(widget.statusCounts))
+        DropdownOption(
+          segment.value,
+          segment.count == null ? segment.label : '${segment.label} (${segment.count})',
+        ),
+    ],
+  );
 
   static List<Segment<ShopStatus?>> _statusSegments(DashboardStats? s) => [
     Segment(null, 'All', count: s?.totalShops),

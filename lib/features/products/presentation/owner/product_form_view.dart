@@ -53,7 +53,25 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
   /// The user removed the stored image.
   bool _removeImage = false;
 
-  static const double _imageAspectRatio = 4 / 3;
+  /// The user changed something: leaving now asks before discarding it.
+  bool _dirty = false;
+
+  void _markDirty() {
+    if (!_dirty) setState(() => _dirty = true);
+  }
+
+  /// Back was pressed with unsaved changes: confirm, then leave.
+  Future<void> _confirmDiscard(bool didPop, Object? result) async {
+    if (didPop) return;
+    final discard = await showConfirmDialog(
+      context,
+      title: 'Discard changes?',
+      message: 'What you entered for this product will be lost.',
+      confirmLabel: 'Discard',
+      destructive: true,
+    );
+    if (discard && mounted) Navigator.of(context).pop();
+  }
 
   bool get _isEditing => widget.initial != null;
 
@@ -83,12 +101,18 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
 
   Future<void> _pickImage({required bool fromCamera}) async {
     final image = await pickImageOrToast(context, ref, fromCamera: fromCamera);
-    if (image != null && mounted) setState(() => _newImage = image);
+    if (image != null && mounted) {
+      setState(() {
+        _newImage = image;
+        _dirty = true;
+      });
+    }
   }
 
   void _clearImage() => setState(() {
     _newImage = null;
     _removeImage = true;
+    _dirty = true;
   });
 
   Future<void> _save() async {
@@ -132,126 +156,135 @@ class _ProductFormViewState extends ConsumerState<ProductFormView> {
     final isSaving = ref.watch(productFormControllerProvider).isLoading;
     final storedImageUrl = _removeImage ? null : widget.initial?.imageUrl;
 
-    return Form(
-      key: _formKey,
-      child: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xxxl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ImagePickerField(
-              label: 'Product image',
-              aspectRatio: _imageAspectRatio,
-              bytes: _newImage?.bytes,
-              imageUrl: storedImageUrl,
-              placeholderIcon: _category?.icon ?? Icons.add_photo_alternate_outlined,
-              onPickCamera: isSaving ? null : () => _pickImage(fromCamera: true),
-              onPickGallery: isSaving ? null : () => _pickImage(fromCamera: false),
-              onRemove: isSaving ? null : _clearImage,
-            ),
-            Gaps.v24,
-            AppTextField(
-              key: ProductFormView.nameKey,
-              label: 'Product name',
-              controller: _name,
-              hint: 'e.g. Matta Rice',
-              isRequired: true,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              validator: Validators.productName,
-            ),
-            Gaps.v16,
-            AppDropdownField<ProductCategory>(
-              label: 'Category',
-              hint: 'Choose a category',
-              isRequired: true,
-              value: _category,
-              options: [for (final c in ProductCategory.values) DropdownOption(c, c.label, icon: c.icon)],
-              onChanged: (value) => setState(() => _category = value),
-              validator: (value) => value == null ? 'Select a category' : null,
-            ),
-            Gaps.v16,
-            AppTextField(
-              key: ProductFormView.sellingPriceKey,
-              label: 'Selling price',
-              controller: _sellingPrice,
-              hint: '0.00',
-              isRequired: true,
-              prefixText: '₹ ',
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              textInputAction: TextInputAction.next,
-              inputFormatters: AppInputFormatters.decimal(),
-              validator: Validators.sellingPrice,
-              // Rebuild so the offer price re-validates against the new value.
-              onChanged: (_) => setState(() {}),
-            ),
-            Gaps.v16,
-            AppTextField(
-              key: ProductFormView.offerPriceKey,
-              label: 'Offer price',
-              controller: _offerPrice,
-              hint: 'Optional',
-              helper: 'Leave empty if there is no discount',
-              prefixText: '₹ ',
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              textInputAction: TextInputAction.next,
-              inputFormatters: AppInputFormatters.decimal(),
-              validator: (value) => Validators.offerPrice(value, sellingPrice: _sellingPrice.text),
-            ),
-            Gaps.v16,
-            AppDropdownField<ProductUnit>(
-              label: 'Unit',
-              hint: 'Choose a unit',
-              isRequired: true,
-              value: _unit,
-              options: [for (final u in ProductUnit.values) DropdownOption(u, '${u.label} (${u.short})')],
-              onChanged: (value) => setState(() => _unit = value),
-              validator: (value) => value == null ? 'Select a unit' : null,
-            ),
-            Gaps.v16,
-            AppTextField(
-              key: ProductFormView.quantityKey,
-              label: 'Stock quantity',
-              controller: _quantity,
-              hint: '0',
-              isRequired: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              textInputAction: TextInputAction.next,
-              inputFormatters: AppInputFormatters.decimal(),
-              validator: Validators.quantity,
-              suffix: _unit == null ? null : _UnitSuffix(unit: _unit!),
-            ),
-            Gaps.v16,
-            AppTextField(
-              label: 'Description',
-              controller: _description,
-              hint: 'Variety, origin, pack size… (optional)',
-              maxLines: 4,
-              minLines: 3,
-              maxLength: 1000,
-              textCapitalization: TextCapitalization.sentences,
-              validator: Validators.description,
-            ),
-            Gaps.v16,
-            AppSwitchTile(
-              title: 'Available for sale',
-              subtitle: _isAvailable ? 'Customers can order this product' : 'Shown as out of stock',
-              icon: Icons.storefront_outlined,
-              value: _isAvailable,
-              onChanged: isSaving ? null : (value) => setState(() => _isAvailable = value),
-            ),
-            Gaps.v32,
-            AppButton(
-              key: ProductFormView.saveKey,
-              label: _isEditing ? 'Save changes' : 'Add product',
-              icon: Icons.check_rounded,
-              size: AppButtonSize.large,
-              expand: true,
-              isLoading: isSaving,
-              onPressed: _save,
-            ),
-          ],
+    return PopScope<Object?>(
+      canPop: !_dirty,
+      onPopInvokedWithResult: _confirmDiscard,
+      child: Form(
+        key: _formKey,
+        onChanged: _markDirty,
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.xxxl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ImagePickerField(
+                label: 'Product image',
+                bytes: _newImage?.bytes,
+                imageUrl: storedImageUrl,
+                placeholderIcon: _category?.icon ?? Icons.add_photo_alternate_outlined,
+                onPickCamera: isSaving ? null : () => _pickImage(fromCamera: true),
+                onPickGallery: isSaving ? null : () => _pickImage(fromCamera: false),
+                onRemove: isSaving ? null : _clearImage,
+              ),
+              Gaps.v24,
+              AppTextField(
+                key: ProductFormView.nameKey,
+                label: 'Product name',
+                controller: _name,
+                hint: 'e.g. Matta Rice',
+                isRequired: true,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                validator: Validators.productName,
+              ),
+              Gaps.v16,
+              AppDropdownField<ProductCategory>(
+                label: 'Category',
+                hint: 'Choose a category',
+                isRequired: true,
+                value: _category,
+                options: [for (final c in ProductCategory.values) DropdownOption(c, c.label, icon: c.icon)],
+                onChanged: (value) => setState(() => _category = value),
+                validator: (value) => value == null ? 'Select a category' : null,
+              ),
+              Gaps.v16,
+              AppTextField(
+                key: ProductFormView.sellingPriceKey,
+                label: 'Selling price',
+                controller: _sellingPrice,
+                hint: '0.00',
+                isRequired: true,
+                prefixText: '₹ ',
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                textInputAction: TextInputAction.next,
+                inputFormatters: AppInputFormatters.decimal(),
+                validator: Validators.sellingPrice,
+                // Rebuild so the offer price re-validates against the new value.
+                onChanged: (_) => setState(() {}),
+              ),
+              Gaps.v16,
+              AppTextField(
+                key: ProductFormView.offerPriceKey,
+                label: 'Offer price',
+                controller: _offerPrice,
+                hint: 'Optional',
+                helper: 'Leave empty if there is no discount',
+                prefixText: '₹ ',
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                textInputAction: TextInputAction.next,
+                inputFormatters: AppInputFormatters.decimal(),
+                validator: (value) => Validators.offerPrice(value, sellingPrice: _sellingPrice.text),
+              ),
+              Gaps.v16,
+              AppDropdownField<ProductUnit>(
+                label: 'Unit',
+                hint: 'Choose a unit',
+                isRequired: true,
+                value: _unit,
+                options: [for (final u in ProductUnit.values) DropdownOption(u, '${u.label} (${u.short})')],
+                onChanged: (value) => setState(() => _unit = value),
+                validator: (value) => value == null ? 'Select a unit' : null,
+              ),
+              Gaps.v16,
+              AppTextField(
+                key: ProductFormView.quantityKey,
+                label: 'Stock quantity',
+                controller: _quantity,
+                hint: '0',
+                isRequired: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                textInputAction: TextInputAction.next,
+                inputFormatters: AppInputFormatters.decimal(),
+                validator: Validators.quantity,
+                suffix: _unit == null ? null : _UnitSuffix(unit: _unit!),
+              ),
+              Gaps.v16,
+              AppTextField(
+                label: 'Description',
+                controller: _description,
+                hint: 'Variety, origin, pack size… (optional)',
+                maxLines: 4,
+                minLines: 3,
+                maxLength: 1000,
+                textCapitalization: TextCapitalization.sentences,
+                validator: Validators.description,
+              ),
+              Gaps.v16,
+              AppSwitchTile(
+                title: 'Available for sale',
+                subtitle: _isAvailable ? 'Customers can order this product' : 'Shown as out of stock',
+                icon: Icons.storefront_outlined,
+                value: _isAvailable,
+                onChanged: isSaving
+                    ? null
+                    : (value) => setState(() {
+                        _isAvailable = value;
+                        _dirty = true;
+                      }),
+              ),
+              Gaps.v32,
+              AppButton(
+                key: ProductFormView.saveKey,
+                label: _isEditing ? 'Save changes' : 'Add product',
+                icon: Icons.check_rounded,
+                size: AppButtonSize.large,
+                expand: true,
+                isLoading: isSaving,
+                onPressed: _save,
+              ),
+            ],
+          ),
         ),
       ),
     );

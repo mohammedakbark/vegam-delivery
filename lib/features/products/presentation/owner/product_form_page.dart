@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,10 +26,20 @@ class ProductFormPage extends StatelessWidget {
     }
   }
 
+  /// The header back arrow behaves like the system back gesture, so the
+  /// form's unsaved-changes guard (a PopScope) gets a say.
+  static void _back(BuildContext context) {
+    if (context.canPop()) {
+      unawaited(Navigator.of(context).maybePop());
+    } else {
+      context.go(ShopRoutes.products);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GreenHeaderScaffold(
-      onBack: () => _close(context),
+      onBack: () => _back(context),
       pageTitle: _isEditing ? 'Edit product' : 'Add product',
       pageSubtitle: _isEditing ? null : 'Fields marked * are required',
       body: _isEditing

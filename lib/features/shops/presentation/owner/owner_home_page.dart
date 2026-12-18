@@ -150,38 +150,38 @@ class _InventoryStats extends StatelessWidget {
   Widget build(BuildContext context) {
     final inStock = products.where((p) => p.isInStock).length;
     final outOfStock = products.length - inStock;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        StatCard(
-          label: 'Total products',
-          value: Formatters.count(products.length),
-          icon: Icons.inventory_2_outlined,
-          isLive: true,
+        Expanded(
+          child: StatCard(
+            compact: true,
+            label: 'Products',
+            value: Formatters.count(products.length),
+            icon: Icons.inventory_2_outlined,
+          ),
         ),
-        Gaps.v12,
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                label: 'In stock',
-                value: Formatters.count(inStock),
-                icon: Icons.check_circle_outline_rounded,
-                color: AppColors.success,
-                background: AppColors.successBg,
-              ),
-            ),
-            Gaps.h12,
-            Expanded(
-              child: StatCard(
-                label: 'Out of stock',
-                value: Formatters.count(outOfStock),
-                icon: Icons.remove_shopping_cart_outlined,
-                color: AppColors.danger,
-                background: AppColors.dangerBg,
-              ),
-            ),
-          ],
+        Gaps.h12,
+        Expanded(
+          child: StatCard(
+            compact: true,
+            label: 'In stock',
+            value: Formatters.count(inStock),
+            icon: Icons.check_circle_outline_rounded,
+            color: AppColors.success,
+            background: AppColors.successBg,
+          ),
+        ),
+        Gaps.h12,
+        Expanded(
+          child: StatCard(
+            compact: true,
+            label: 'Out of stock',
+            value: Formatters.count(outOfStock),
+            icon: Icons.remove_shopping_cart_outlined,
+            color: AppColors.danger,
+            background: AppColors.dangerBg,
+          ),
         ),
       ],
     );
@@ -191,25 +191,22 @@ class _InventoryStats extends StatelessWidget {
 class _StatsSkeleton extends StatelessWidget {
   const _StatsSkeleton();
 
-  static const double _height = 132;
+  static const double _height = 112;
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return const Row(
       children: [
-        Skeleton(height: _height, radius: AppRadii.lgAll),
-        Gaps.v12,
-        Row(
-          children: [
-            Expanded(
-              child: Skeleton(height: _height, radius: AppRadii.lgAll),
-            ),
-            Gaps.h12,
-            Expanded(
-              child: Skeleton(height: _height, radius: AppRadii.lgAll),
-            ),
-          ],
+        Expanded(
+          child: Skeleton(height: _height, radius: AppRadii.lgAll),
+        ),
+        Gaps.h12,
+        Expanded(
+          child: Skeleton(height: _height, radius: AppRadii.lgAll),
+        ),
+        Gaps.h12,
+        Expanded(
+          child: Skeleton(height: _height, radius: AppRadii.lgAll),
         ),
       ],
     );

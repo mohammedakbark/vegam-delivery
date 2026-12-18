@@ -48,7 +48,7 @@ class _ShopsListPageState extends ConsumerState<ShopsListPage> {
       title: 'Shops',
       subtitle: total == null
           ? 'Manage registrations and shop status'
-          : '${Formatters.count(total)} ${total == 1 ? 'shop' : 'shops'}${filter.hasFilters ? ' match your filters' : ''}',
+          : '${Formatters.count(total)} ${total == 1 ? 'shop' : 'shops'}${filter.hasFilters ? (total == 1 ? ' matches your filters' : ' match your filters') : ''}',
       actions: [
         AppButton(
           label: 'Add shop',
@@ -109,6 +109,9 @@ class _ShopsResults extends StatelessWidget {
   /// Below this content width the table gets cramped; cards are used instead.
   static const double _tableMinWidth = 760;
 
+  /// Below this width cards use their compact layout (name gets two lines).
+  static const double _compactCardMaxWidth = 520;
+
   @override
   Widget build(BuildContext context) {
     if (result.items.isEmpty && result.totalCount > 0 && result.page > 0) {
@@ -151,12 +154,14 @@ class _ShopsResults extends StatelessWidget {
         if (constraints.maxWidth >= _tableMinWidth) {
           return ShopsTable(shops: result.items, onOpen: open, footer: footer);
         }
+        final compact = constraints.maxWidth < _compactCardMaxWidth;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final shop in result.items) ...[
               ShopCard(
                 shop: shop,
+                compact: compact,
                 onTap: () => open(shop),
                 trailing: ShopActionsMenu(shop: shop),
               ),

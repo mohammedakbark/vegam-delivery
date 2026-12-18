@@ -18,13 +18,16 @@ class StatGrid extends StatelessWidget {
     final s = stats;
     if (s == null) {
       return _TileGrid(
-        children: [for (var i = 0; i < 5; i++) const Skeleton(height: 168, radius: AppRadii.lgAll)],
+        builder: ({required compact}) => [
+          for (var i = 0; i < 5; i++) Skeleton(height: compact ? 120 : 168, radius: AppRadii.lgAll),
+        ],
       );
     }
     String shopsWith(ShopStatus status) => '${AdminRoutes.shops}?status=${status.value}';
     return _TileGrid(
-      children: [
+      builder: ({required compact}) => [
         StatCard(
+          compact: compact,
           label: 'Total registered shops',
           value: Formatters.count(s.totalShops),
           icon: Icons.storefront_rounded,
@@ -33,6 +36,7 @@ class StatGrid extends StatelessWidget {
           onTap: () => context.go(AdminRoutes.shops),
         ),
         StatCard(
+          compact: compact,
           label: 'Active shops',
           value: Formatters.count(s.activeShops),
           icon: Icons.verified_rounded,
@@ -42,6 +46,7 @@ class StatGrid extends StatelessWidget {
           isLive: true,
         ),
         StatCard(
+          compact: compact,
           label: 'Pending approvals',
           value: Formatters.count(s.pendingShops),
           icon: Icons.hourglass_top_rounded,
@@ -52,6 +57,7 @@ class StatGrid extends StatelessWidget {
           onTap: () => context.go(shopsWith(ShopStatus.pending)),
         ),
         StatCard(
+          compact: compact,
           label: 'Rejected shops',
           value: Formatters.count(s.rejectedShops),
           icon: Icons.block_rounded,
@@ -62,6 +68,7 @@ class StatGrid extends StatelessWidget {
           onTap: () => context.go(shopsWith(ShopStatus.rejected)),
         ),
         StatCard(
+          compact: compact,
           label: 'Total products',
           value: Formatters.count(s.totalProducts),
           icon: Icons.inventory_2_rounded,
@@ -75,25 +82,45 @@ class StatGrid extends StatelessWidget {
   }
 }
 
-/// Equal-width tiles: as many per row as fit (up to five).
+/// Tiles laid out in rows: 5 per row on desktop, 3 on tablets, 2 (compact)
+/// on phones. Tiles in a row share one height, and a short last row stretches
+/// to the full width, so the grid never ends with an empty hole.
 class _TileGrid extends StatelessWidget {
-  const _TileGrid({required this.children});
+  const _TileGrid({required this.builder});
 
-  final List<Widget> children;
+  /// Builds the tiles; compact is true on phone widths.
+  final List<Widget> Function({required bool compact}) builder;
 
-  static const double _minTileWidth = 190;
+  static const double _phoneMax = 600;
+  static const double _tabletMax = 1000;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final columns = responsiveColumns(width, max: 5, minTileWidth: _minTileWidth);
-        final tileWidth = (width - AppSpacing.lg * (columns - 1)) / columns;
-        return Wrap(
-          spacing: AppSpacing.lg,
-          runSpacing: AppSpacing.lg,
-          children: [for (final child in children) SizedBox(width: tileWidth, child: child)],
+        final compact = width < _phoneMax;
+        final columns = compact ? 2 : (width < _tabletMax ? 3 : 5);
+        final tiles = builder(compact: compact);
+        final gap = compact ? AppSpacing.md : AppSpacing.lg;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var start = 0; start < tiles.length; start += columns) ...[
+              if (start > 0) SizedBox(height: gap),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = start; i < start + columns && i < tiles.length; i++) ...[
+                      if (i > start) SizedBox(width: gap),
+                      Expanded(child: tiles[i]),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
         );
       },
     );

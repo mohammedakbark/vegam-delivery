@@ -52,19 +52,48 @@ class AppDropdownField<T> extends StatelessWidget {
           hint: hint == null ? null : Text(hint!, style: AppTypography.body.copyWith(color: AppColors.textTertiary)),
           style: AppTypography.body,
           onChanged: enabled ? onChanged : null,
+          // The closed field shows the bare option (no empty icon slot)...
+          selectedItemBuilder: (context) => [
+            for (final option in options)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _OptionRow(option: option),
+              ),
+          ],
+          // ...while the open menu keeps one icon column, so every label lines up.
           items: [
             for (final option in options)
               DropdownMenuItem<T>(
                 value: option.value,
-                child: Row(
-                  children: [
-                    if (option.icon != null) ...[Icon(option.icon, size: 18, color: AppColors.primary), Gaps.h12],
-                    Flexible(child: Text(option.label, overflow: TextOverflow.ellipsis)),
-                  ],
-                ),
+                child: _OptionRow(option: option, reserveIconSlot: options.any((o) => o.icon != null)),
               ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+class _OptionRow<T> extends StatelessWidget {
+  const _OptionRow({required this.option, this.reserveIconSlot = false});
+
+  final DropdownOption<T> option;
+
+  /// Keep the icon's space for options without one (aligned menus).
+  final bool reserveIconSlot;
+
+  static const double _iconSize = 18;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (option.icon != null)
+          Icon(option.icon, size: _iconSize, color: AppColors.primary)
+        else if (reserveIconSlot)
+          const SizedBox(width: _iconSize),
+        if (option.icon != null || reserveIconSlot) Gaps.h12,
+        Flexible(child: Text(option.label, overflow: TextOverflow.ellipsis)),
       ],
     );
   }

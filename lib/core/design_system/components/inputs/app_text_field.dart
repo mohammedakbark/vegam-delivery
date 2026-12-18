@@ -98,10 +98,23 @@ class _AppTextFieldState extends State<AppTextField> {
             helperText: widget.helper,
             helperStyle: AppTypography.caption,
             counterText: '',
-            prefixText: widget.prefixText,
-            prefixIcon: widget.prefixIcon == null
+            // prefixText is drawn as an always-visible leading label: Material's
+            // own prefixText hides while empty but still reserves its width,
+            // which pushes the hint out of line with the other fields.
+            prefixIcon: widget.prefixIcon != null
+                ? Icon(widget.prefixIcon, size: 20, color: AppColors.textSecondary)
+                : widget.prefixText == null
                 ? null
-                : Icon(widget.prefixIcon, size: 20, color: AppColors.textSecondary),
+                : Padding(
+                    padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs),
+                    child: Text(
+                      widget.prefixText!.trim(),
+                      style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+                    ),
+                  ),
+            prefixIconConstraints: widget.prefixIcon == null && widget.prefixText != null
+                ? const BoxConstraints()
+                : null,
             suffixIcon: widget.obscure
                 ? IconButton(
                     tooltip: _hidden ? 'Show password' : 'Hide password',

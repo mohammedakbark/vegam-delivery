@@ -40,7 +40,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      decoration: const BoxDecoration(color: AppColors.surfaceMuted, borderRadius: AppRadii.pillAll),
+      // canvas (not surfaceMuted): stays visible on the mobile sheet and on white cards.
+      decoration: const BoxDecoration(color: AppColors.canvas, borderRadius: AppRadii.pillAll),
       child: expand
           ? Row(children: children)
           : SingleChildScrollView(

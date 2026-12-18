@@ -103,11 +103,15 @@ void main() {
     expect(find.text('route:shop shop-2'), findsOneWidget);
   });
 
-  testWidgets('uses cards instead of a table on a phone', (tester) async {
+  testWidgets('uses compact cards and a status dropdown instead of a table on a phone', (tester) async {
     await pumpList(tester, size: phoneSize);
 
     expect(find.byType(ShopsTable), findsNothing);
     expect(find.byType(ShopCard), findsNWidgets(3));
+    expect(tester.widgetList<ShopCard>(find.byType(ShopCard)).every((card) => card.compact), isTrue);
+    // The four status segments don't fit a phone: status is a dropdown there.
+    expect(find.byType(AppSegmentedControl<ShopStatus?>), findsNothing);
+    expect(find.text('Status'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

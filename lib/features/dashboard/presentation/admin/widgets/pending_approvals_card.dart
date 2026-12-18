@@ -144,6 +144,9 @@ class _PendingShopTile extends ConsumerWidget {
         }
         return ShopCard(
           shop: shop,
+          // Everything in this list is pending: the badge would only take room from the name.
+          showStatus: false,
+          compact: !roomy,
           onTap: () => context.go(AdminRoutes.shop(shop.id)),
           trailing: actions,
         );

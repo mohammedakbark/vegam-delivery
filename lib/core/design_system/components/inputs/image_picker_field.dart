@@ -65,40 +65,56 @@ class ImagePickerField extends StatelessWidget {
           ),
         ),
         Gaps.v12,
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            if (onPickCamera != null)
-              AppButton(
-                label: 'Camera',
-                icon: Icons.photo_camera_outlined,
-                variant: AppButtonVariant.secondary,
-                size: AppButtonSize.small,
-                onPressed: onPickCamera,
-              ),
-            AppButton(
-              label: _hasImage ? 'Replace' : (onPickCamera != null ? 'Gallery' : 'Upload image'),
-              icon: Icons.photo_library_outlined,
-              variant: AppButtonVariant.secondary,
-              size: AppButtonSize.small,
-              onPressed: onPickGallery,
-            ),
-            if (_hasImage && onRemove != null)
-              AppButton(
-                label: 'Remove',
-                icon: Icons.delete_outline_rounded,
-                variant: AppButtonVariant.ghost,
-                size: AppButtonSize.small,
-                onPressed: onRemove,
-              ),
-          ],
-        ),
+        _actions(),
         if (hasError)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm, left: AppSpacing.xs),
             child: Text(errorText!, style: AppTypography.caption.copyWith(color: AppColors.danger)),
           ),
+      ],
+    );
+  }
+
+  /// Mobile (camera available): equal-width buttons in one row.
+  /// Web (file picker only): natural-width buttons.
+  Widget _actions() {
+    final buttons = <Widget>[
+      if (onPickCamera != null)
+        AppButton(
+          label: 'Camera',
+          icon: Icons.photo_camera_outlined,
+          variant: AppButtonVariant.secondary,
+          size: AppButtonSize.small,
+          expand: true,
+          onPressed: onPickCamera,
+        ),
+      AppButton(
+        label: _hasImage ? 'Replace' : (onPickCamera != null ? 'Gallery' : 'Upload image'),
+        icon: Icons.photo_library_outlined,
+        variant: AppButtonVariant.secondary,
+        size: AppButtonSize.small,
+        expand: onPickCamera != null,
+        onPressed: onPickGallery,
+      ),
+      if (_hasImage && onRemove != null)
+        AppButton(
+          label: 'Remove',
+          icon: Icons.delete_outline_rounded,
+          variant: AppButtonVariant.ghost,
+          size: AppButtonSize.small,
+          expand: onPickCamera != null,
+          onPressed: onRemove,
+        ),
+    ];
+    if (onPickCamera == null) {
+      return Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: buttons);
+    }
+    return Row(
+      children: [
+        for (var i = 0; i < buttons.length; i++) ...[
+          if (i > 0) Gaps.h8,
+          Expanded(child: buttons[i]),
+        ],
       ],
     );
   }
