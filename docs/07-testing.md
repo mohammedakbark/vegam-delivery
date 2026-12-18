@@ -1,0 +1,77 @@
+# 07 · Testing
+
+## Strategy
+
+| Layer | What is tested | How |
+|---|---|---|
+| **Database** (the security boundary) | RLS, the guard trigger, storage policies, the RPC guard, CHECK constraints | `tool/security_check.dart` against the live project, signed in as real users with the anon key |
+| **Core logic** | Validators (which mirror the DB CHECKs), formatters, error mapping, models, search sanitising | Pure unit tests, written first |
+| **Controllers** | Ordering and cleanup (upload → save → delete the orphan on failure), double-submit guards, error states | `ProviderContainer` with fake repositories (Riverpod overrides) |
+| **Widgets / pages** | Validation messages, wizard steps, dashboard values, list rendering and filter wiring, dialogs, action availability by state | `testWidgets` with a themed `MaterialApp`/test router and overridden providers |
+| **End to end** | The full owner ↔ admin flow with live updates | Manual checklist below (emulator + Chrome) |
+| **Static** | Lints (`very_good_analysis`), formatting | `flutter analyze` (0 issues), `dart format --set-exit-if-changed` in CI |
+
+The UI depends only on repository *interfaces*, so every controller and page test runs without
+Supabase, quickly and without flakiness.
+
+## Commands
+```bash
+flutter test                          # all unit + widget tests
+flutter test test/features/admin      # one area
+flutter analyze                       # must be "No issues found!"
+dart run tool/security_check.dart     # live RLS proof (needs tool/.env + seeded data)
+```
+
+## Inventory: 106 automated tests (all passing)
+
+| File | Tests | Covers |
+|---|---|---|
+| `core/utils/validators_test.dart` | 13 | Every validator at its DB-mirrored boundaries (mobile regex, lengths, zone, prices, offer ≤ selling, coordinates, passwords) |
+| `core/utils/formatters_test.dart` | 3 | ₹ with Indian grouping, price per unit and quantity, +91 mobile round trip |
+| `core/errors/error_mapper_test.dart` | 11 | Postgrest/Auth/Storage/network → `AppFailure` (42501, 23505 on owner key, 23514, PGRST116, 413/415…) |
+| `core/models/paged_result_test.dart` | 2 | Page maths; an empty result has one page |
+| `core/design_system/components_test.dart` | 11 | Button states and semantics, badge semantics, text-field validation and password toggle, step bar, segmented control, chart, `AsyncValueView` |
+| `features/shops/shop_test.dart` | 10 | Shop JSON round trip, status helpers (live/pending/rejected/deactivated), `ShopFilter.copyWith` page reset, `sanitizeSearchTerm` |
+| `features/products/product_test.dart` | 6 | JSON, offer and effective price, discount %, stock |
+| `features/dashboard/dashboard_stats_test.dart` | 2 | RPC JSON → stats including the zone map; a missing map means zero |
+| `features/owner/shop_registration_controller_test.dart` | 3 | Upload happens before register; failed register deletes the photo; failed upload never registers |
+| `features/owner/product_form_controller_test.dart` | 7 | Create, failed create cleanup, replace, remove, keep image, delete order, refused availability change |
+| `features/owner/owner_forms_test.dart` | 6 | Wizard prefill, step-1 required and invalid-mobile errors, next/back keeps values; offer-price validation; empty product form errors |
+| `features/admin/dashboard_page_test.dart` | 5 | Five live stats, one-click approve from the pending list, "All caught up", pending drill-down, phone layout without overflow |
+| `features/admin/shops_list_page_test.dart` | 8 | Table on desktop and cards on a phone, status segment → `ShopFilter`, `?status=` deep link, debounced search, no-match clears the filters, row tap opens the shop, row-menu reject with a reason |
+| `features/admin/shop_detail_page_test.dart` | 5 | Details, products and live-shop actions; one-click approve when pending; confirm before deactivate; not found; phone layout |
+| `features/admin/shop_form_page_test.dart` | 2 | Add: outcome note and required fields; edit: prefill and save |
+| `features/admin/reject_reason_dialog_test.dart` | 4 | Trimmed reason returned; blank still rejects; Cancel or ✕ → null |
+| `features/admin/shop_admin_controllers_test.dart` | 8 | Reject passes the reason, a refused action keeps the failure, deactivate; the editor uploads first, cleans up on failure, and replaces, removes or keeps the photo |
+
+## Security check: live results
+_Recorded after `npx supabase db push` and `dart run tool/seed.dart` against the hosted project._
+
+```
+(results pending: run `dart run tool/security_check.dart` and paste output here)
+```
+
+## Manual end-to-end checklist
+
+Run with the admin panel in Chrome and the shop app on an Android emulator or device at the same time.
+
+| # | Step | Expected | Result |
+|---|---|---|---|
+| 1 | Sign up a new owner on Android | Lands on the registration wizard | ☐ |
+| 2 | Wizard: Continue on an empty step | Field errors; can't continue | ☐ |
+| 3 | Complete the wizard with a camera photo and GPS | Submitted, then the "Awaiting approval" screen | ☐ |
+| 4 | Admin dashboard (already open) | Pending and Total go up **without refresh** | ☐ |
+| 5 | Admin filters by zone and category | List narrows; pagination counts are right | ☐ |
+| 6 | Admin opens the shop, then Open in Maps | All details shown; map opens at the GPS point | ☐ |
+| 7 | Admin approves | Phone switches to Home **by itself** | ☐ |
+| 8 | Owner adds a product with offer > selling | Validation error; after fixing, it saves | ☐ |
+| 9 | Owner toggles availability, edits, deletes | List updates; admin product list and total update live | ☐ |
+| 10 | Admin deactivates the shop | Phone shows "Shop deactivated" | ☐ |
+| 11 | Admin re-activates | Phone returns to Home | ☐ |
+| 12 | Admin rejects another pending shop with a reason | That owner sees the reason | ☐ |
+| 13 | Owner account signs in to the admin panel | Refused: "does not have admin access" | ☐ |
+| 14 | Admin account signs in to the shop app | Refused: "use the admin panel" | ☐ |
+| 15 | Browser at 400 / 800 / 1440 px | Cards, then a drawer, then table + sidebar; nothing overflows | ☐ |
+| 16 | Airplane mode on the phone, then pull data | Friendly network error with retry | ☐ |
+| 17 | Release APK on a real device | Reaches Supabase (INTERNET permission) | ☐ |
+| 18 | Hosted admin URL in incognito | Loads, login works, security headers present | ☐ |
