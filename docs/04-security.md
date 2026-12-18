@@ -86,7 +86,7 @@ database rejects it or it affects no rows. Positive controls prove the queries t
 | 16 | Owner uploads into another user's storage folder | denied |
 | 17 | Offer price above selling price | denied (CHECK) |
 
-**Results from the live project:** see `07-testing.md` (recorded after `db push` and the seed).
+**Results from the live project (2026-12-18): 21/21 passed.** Full output is in `07-testing.md`.
 
 ## 5. Known trade-offs and what production would add
 

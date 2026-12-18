@@ -43,7 +43,7 @@ All notable changes, grouped from the Conventional Commits history.
   - Firebase Hosting security headers.
 - **Tooling:**
   - `tool/seed.dart` (demo data);
-  - `tool/security_check.dart` (15 denials + 4 controls against the live API);
+  - `tool/security_check.dart` (17 denials + 4 controls against the live API, 21/21 passing);
   - GitHub Actions CI (format, analyze, test, web and APK builds).
 - **Docs:**
   - brief, traceability, architecture, database, security, design system, setup, testing,

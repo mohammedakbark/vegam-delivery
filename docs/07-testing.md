@@ -45,11 +45,39 @@ dart run tool/security_check.dart     # live RLS proof (needs tool/.env + seeded
 | `features/admin/shop_admin_controllers_test.dart` | 8 | Reject passes the reason, a refused action keeps the failure, deactivate; the editor uploads first, cleans up on failure, and replaces, removes or keeps the photo |
 
 ## Security check: live results
-_Recorded after `npx supabase db push` and `dart run tool/seed.dart` against the hosted project._
+**Run on 2026-12-18 against the hosted project (Mumbai, `ap-south-1`): 21/21 passed.**
 
 ```
-(results pending: run `dart run tool/security_check.dart` and paste output here)
+[PASS] control  Owner can read their own shop  ·  allowed
+[PASS] control  Admin can read all shops  ·  allowed
+[PASS] control  Admin can call admin_dashboard_stats()  ·  allowed
+[PASS] control  Owner of an active shop can add (and delete) a product  ·  allowed
+[PASS] denied   Anonymous user cannot read shops  ·  rejected (42501)
+[PASS] denied   Anonymous user cannot read products  ·  rejected (42501)
+[PASS] denied   Anonymous user cannot call admin_dashboard_stats()  ·  rejected (42501)
+[PASS] denied   Owner cannot read another owner's shop  ·  no rows affected
+[PASS] denied   Owner cannot read another shop's products  ·  no rows affected
+[PASS] denied   Owner cannot update another shop's product  ·  no rows affected
+[PASS] denied   Owner cannot read other users’ profiles  ·  no rows affected
+[PASS] denied   Owner cannot approve their own shop  ·  no rows affected
+[PASS] denied   Owner cannot re-activate a deactivated shop  ·  no rows affected
+[PASS] denied   Owner cannot change their role to admin  ·  rejected (42501)
+[PASS] denied   Owner cannot delete their shop  ·  rejected (42501)
+[PASS] denied   Owner cannot call admin_dashboard_stats()  ·  rejected (42501)
+[PASS] denied   Owner cannot add products while the shop is pending  ·  rejected (42501)
+[PASS] denied   Owner cannot add products while the shop is deactivated  ·  rejected (42501)
+[PASS] denied   Owner cannot add products to another shop  ·  rejected (42501)
+[PASS] denied   Owner cannot upload into another user's storage folder  ·  rejected (storage 403)
+[PASS] denied   Database rejects an offer price above the selling price  ·  rejected (23514)
+
+21/21 checks passed.
 ```
+
+**How to read the results:**
+- `no rows affected`: RLS hid the target rows, so the statement matched nothing.
+- `42501`: refused outright. Either there is no table grant (migration 7; for example, owners have no
+  UPDATE on `profiles` and no DELETE on `shops`), or the RLS `WITH CHECK` failed, or the RPC guard raised.
+- Role changes and shop deletion are blocked at **two** layers: table grants *and* RLS.
 
 ## Manual end-to-end checklist
 

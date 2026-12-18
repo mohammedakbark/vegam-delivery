@@ -83,7 +83,7 @@ Newest entries at the bottom of each day.
   risk under deadline.
 - **GitHub Actions:** format → analyze → test → web + APK builds. Placeholder config, so no
   secrets are needed.
-- `tool/security_check.dart`: 15 denial checks and 4 positive controls against the live API
+- `tool/security_check.dart`: 17 denial checks and 4 positive controls against the live API
   using only the anon key.
 
 ### Docs
@@ -115,3 +115,11 @@ Newest entries at the bottom of each day.
   - `anon`: nothing.
 
   RLS still decides which rows each role can touch.
+
+### Backend live
+- Linked the hosted project (Mumbai `ap-south-1`). Supabase CLI 3.x targets the local Docker stack
+  by default, so `db push` needs `--remote`.
+- Pushed migrations 1–7 and seeded 5 accounts, 10 shops and 23 products. The project uses the new
+  `sb_publishable_` / `sb_secret_` API keys, and both Dart clients work with them.
+- `tool/security_check.dart`: **21/21 passed** (17 denials + 4 controls). Results are in
+  `07-testing.md`.
