@@ -28,3 +28,78 @@ Newest entries at the bottom of each day.
 - Folder skeleton created to match the architecture (`docs/adr/0003`).
 - Docs skeleton: brief, plan, 8 ADRs, `CLAUDE.md`, this log.
 - GitHub remote: `mohammedakbark/vegam-delivery` (created by the developer).
+
+### Database (Supabase)
+- 6 migrations, one per concern (`docs/03-database.md`).
+- **Decision:** owners get **no UPDATE policy** on `shops` at all, which is stricter than the first plan
+  ("update own"). The brief never asks owners to edit their shop after submitting. Taking the policy
+  away entirely is simpler and safer than allowing an update and policing its columns.
+  `guard_shop_write()` still blocks workflow columns as a second layer.
+- RLS `WITH CHECK` can't compare the old and new row, so a BEFORE trigger protects the approval
+  workflow: owner inserts are forced to pending, inactive and `owner_id = auth.uid()`.
+- The trigger treats `service_role` and `postgres` as privileged, so the seed script and migrations
+  can set any status.
+- `admin_dashboard_stats()` RPC: 5 counts plus shops per zone in one round trip. Admin only (`42501`).
+
+### Core
+- Sealed `AppFailure` plus `guard()`/`mapError()`, so the UI never sees raw Postgrest, Auth or
+  Storage exceptions.
+- `realtimeWatch()` treats change events as a refetch signal (debounced 300 ms), never as data (ADR-0006).
+- Validators mirror the DB CHECK constraints one-to-one. Written test-first: 47 unit tests.
+- `sanitizeSearchTerm()` closes a PostgREST `or()` filter-injection vector in the shop search.
+
+### Design system
+- Tokens, a Material 3 theme built from them, and about 30 components built from the developer's
+  reference screens (`docs/05-design-system.md`).
+- **Inter is bundled** (static TTFs, OFL) instead of using `google_fonts`: works offline, no layout
+  shift, same rendering on web and Android.
+  **Problem:** Google Fonts serves WOFF to an old browser user agent. **Fix:** downloading with curl's
+  default user agent returns TTF URLs.
+- 11 widget tests for components. Flutter 3.38 note: `SemanticsFlags.isEnabled` is now a tri-state,
+  so the tests use the `containsSemantics(isEnabled: false)` matcher.
+
+### App shell and auth
+- `bootstrap()` is shared by both entry points:
+  - fail-fast env check and global error hooks;
+  - keystore session storage on mobile;
+  - `ProviderScope(retry:)` retries only network failures.
+- Supabase 2.18 renamed `anonKey` → `publishableKey` in `Supabase.initialize`. Updated to avoid the
+  deprecation.
+- Riverpod 3 note: `ProviderListenable` now lives in `package:flutter_riverpod/misc.dart`.
+- **Admin router:** admins only, and the deep link survives a web refresh (`?from=`).
+- **Shop router:** the owner journey is a state machine driven by the live `myShopProvider`
+  (register → status → app). When the admin approves, the phone moves on by itself.
+
+### Platform, CI, security tooling
+- **Brand icons** are rendered from the same leaf-V geometry as `BrandLogo` (PowerShell
+  System.Drawing script): favicon, PWA icons, Android legacy + adaptive icons, and a branded
+  launch screen.
+- **Android:** INTERNET + location permissions, "Vegham Shop" label, an https VIEW query for
+  url_launcher.
+- **Web:** title, manifest and theme colour, `noindex`, and an HTML boot loader until Flutter's
+  first frame.
+- `firebase.json` security headers. The CSP is kept to `frame-ancestors`/`object-src`/`base-uri`/
+  `form-action`. A strict `script-src` would need tuning for CanvasKit/wasm, which isn't worth the
+  risk under deadline.
+- **GitHub Actions:** format → analyze → test → web + APK builds. Placeholder config, so no
+  secrets are needed.
+- `tool/security_check.dart`: 15 denial checks and 4 positive controls against the live API
+  using only the anon key.
+
+### Docs
+- Written: `02-architecture`, `03-database`, `04-security`, `05-design-system`, `06-setup-and-deployment`.
+
+## 2026-12-19 (Day 2)
+
+### Features: two parallel agent tracks
+- The core was frozen. Then two Claude Code sub-agents ran in parallel with **strict folder
+  boundaries**:
+  - **Track A** (shop owner app): `features/*/presentation/owner/**`.
+  - **Track B** (admin panel): `features/{dashboard,shops}/presentation/admin/**`.
+- Shared contracts were fixed beforehand:
+  - routes and placeholder page classes;
+  - repository interfaces and providers;
+  - design-system components;
+  - `ShopStatusBadge`, `ShopCard`, `ProductCard`.
+- Each track had to finish with `flutter analyze` at zero issues and its own tests green. Then
+  the main session reviewed and integrated the work (`docs/08-ai-usage.md`).
