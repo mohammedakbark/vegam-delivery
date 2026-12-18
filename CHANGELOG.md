@@ -2,16 +2,17 @@
 
 All notable changes, grouped from the Conventional Commits history.
 
-## [1.0.0] - 2026-12-19
+## [1.0.0] - 2026-12-18
 
 ### Added
-- **Database:** 6 Supabase migrations:
+- **Database:** 7 Supabase migrations:
   - schema with CHECK constraints mirroring the client validators;
   - server-assigned roles via the `handle_new_user` trigger, and `is_admin()`;
   - RLS on every table, with all privileges revoked from `anon`;
   - `guard_shop_write()` approval-workflow trigger;
   - storage buckets with per-user folder policies, 5 MB and image types only;
-  - realtime publication and the admin-only `admin_dashboard_stats()` RPC.
+  - realtime publication and the admin-only `admin_dashboard_stats()` RPC;
+  - explicit least-privilege table grants for `authenticated` (migration 7).
 - **Core:**
   - sealed `AppFailure` plus an error mapper;
   - `realtimeWatch` (debounced refetch on change);
@@ -49,6 +50,11 @@ All notable changes, grouped from the Conventional Commits history.
   - brief, traceability, architecture, database, security, design system, setup, testing,
     AI usage, demo script;
   - 8 ADRs, the plan, the progress log, `CLAUDE.md`.
+
+### Fixed
+- UI polish from the end-to-end walkthrough: a discard guard on the product form, a status dropdown on
+  phone-width shop lists, compact stat tiles, delete feedback, image framing, and aligned prefixes and
+  dropdown icons (list in `docs/07-testing.md`).
 
 ### Changed
 - Dropped code generation (riverpod_generator/freezed/json_serializable) because it can't be
